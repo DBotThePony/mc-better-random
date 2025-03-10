@@ -1,9 +1,10 @@
 package ru.dbotthepony.mc.prng;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.MarsagliaPolarGaussian;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import org.jetbrains.annotations.NotNull;
@@ -11,12 +12,39 @@ import org.jetbrains.annotations.NotNull;
 import java.util.random.RandomGenerator;
 
 public final class GJRAND64RandomSource implements RandomGenerator, RandomSource {
+	public static final Codec<GJRAND64RandomSource> CODEC = RecordCodecBuilder.create(it -> {
+		return it.group(
+			Codec.LONG.fieldOf("s0").forGetter(o -> o.s0),
+			Codec.LONG.fieldOf("s1").forGetter(o -> o.s1),
+			Codec.LONG.fieldOf("s2").forGetter(o -> o.s2),
+			Codec.LONG.fieldOf("s3").forGetter(o -> o.s3),
+			Codec.DOUBLE.fieldOf("nextNextGaussian").forGetter(o -> o.nextNextGaussian),
+			Codec.BOOL.fieldOf("haveNextNextGaussian").forGetter(o -> o.haveNextNextGaussian)
+		).apply(it, GJRAND64RandomSource::new);
+	});
+
 	private long s0;
 	private long s1;
 	private long s2;
 	private long s3;
+	private double nextNextGaussian;
+	private boolean haveNextNextGaussian;
 
-	private final MarsagliaPolarGaussian gaussian = new MarsagliaPolarGaussian(this);
+	private GJRAND64RandomSource(
+		long s0,
+		long s1,
+		long s2,
+		long s3,
+		double nextNextGaussian,
+		boolean haveNextNextGaussian
+	) {
+		this.s0 = s0;
+		this.s1 = s1;
+		this.s2 = s2;
+		this.s3 = s3;
+		this.nextNextGaussian = nextNextGaussian;
+		this.haveNextNextGaussian = haveNextNextGaussian;
+	}
 
 	public GJRAND64RandomSource() {
 		reinitialize(RandomSupport.generateUniqueSeed(), RandomSupport.generateUniqueSeed());
@@ -28,6 +56,10 @@ public final class GJRAND64RandomSource implements RandomGenerator, RandomSource
 
 	public GJRAND64RandomSource(long seed0, long seed1) {
 		reinitialize(seed0, seed1);
+	}
+
+	public GJRAND64RandomSource(RandomSupport.Seed128bit seed) {
+		this(seed.seedHi(), seed.seedLo());
 	}
 
 	private void reinitialize(long seed) {
@@ -54,7 +86,7 @@ public final class GJRAND64RandomSource implements RandomGenerator, RandomSource
 	@Override
 	public void setSeed(long l) {
 		reinitialize(l);
-		gaussian.reset();
+		haveNextNextGaussian = false;
 	}
 
 	@Override
@@ -89,7 +121,24 @@ public final class GJRAND64RandomSource implements RandomGenerator, RandomSource
 
 	@Override
 	public double nextGaussian() {
-		return gaussian.nextGaussian();
+		if (this.haveNextNextGaussian) {
+			this.haveNextNextGaussian = false;
+			return this.nextNextGaussian;
+		} else {
+			double d0;
+			double d1;
+			double d2;
+			do {
+				d0 = 2.0 * nextDouble() - 1.0;
+				d1 = 2.0 * nextDouble() - 1.0;
+				d2 = Mth.square(d0) + Mth.square(d1);
+			} while (d2 >= 1.0 || d2 == 0.0);
+
+			double d3 = Math.sqrt(-2.0 * Math.log(d2) / d2);
+			this.nextNextGaussian = d1 * d3;
+			this.haveNextNextGaussian = true;
+			return d0 * d3;
+		}
 	}
 
 	@Override
