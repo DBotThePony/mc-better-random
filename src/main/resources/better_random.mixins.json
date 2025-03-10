@@ -1,0 +1,11 @@
+
+{
+  "required": true,
+  "package": "ru.dbotthepony.mc.prng.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "RandomSourceMixin"
+  ],
+  "client": []
+}
