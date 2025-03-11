@@ -1,6 +1,5 @@
 package ru.dbotthepony.mc.prng;
 
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
 
 @Mod(BetterRandom.MOD_ID)
