@@ -71,6 +71,10 @@ public final class GJRAND64RandomSource implements RandomGenerator, RandomSource
 		s1 = seed1;
 		s2 = 2000001L;
 		s3 = 0L;
+
+		for (int i = 0; i < 14; i++) {
+			nextLong();
+		}
 	}
 
 	@Override
