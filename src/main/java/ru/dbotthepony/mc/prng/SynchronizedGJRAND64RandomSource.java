@@ -31,7 +31,7 @@ public class SynchronizedGJRAND64RandomSource extends GJRAND64RandomSource {
 	@Override
 	public long nextLong() {
 		lock.lock();
-		long result = super.nextLong();
+		long result = super.round();
 		lock.unlock();
 		return result;
 	}

@@ -73,8 +73,23 @@ public class GJRAND64RandomSource implements RandomGenerator, RandomSource {
 		s3 = 0L;
 
 		for (int i = 0; i < 14; i++) {
-			nextLong();
+			round();
 		}
+	}
+
+	protected final long round() {
+		s1 += s2;
+		s0 = Long.rotateLeft(s0, 32);
+		s2 ^= s1;
+		s3 += 0x55aa96a5L;
+		s0 += s1;
+		s2 = Long.rotateLeft(s2, 23);
+		s1 ^= s0;
+		s0 += s2;
+		s1 = Long.rotateLeft(s1, 19);
+		s2 += s0;
+		s1 += s3;
+		return s0;
 	}
 
 	@Override
@@ -147,18 +162,7 @@ public class GJRAND64RandomSource implements RandomGenerator, RandomSource {
 
 	@Override
 	public long nextLong() {
-		s1 += s2;
-		s0 = Long.rotateLeft(s0, 32);
-		s2 ^= s1;
-		s3 += 0x55aa96a5L;
-		s0 += s1;
-		s2 = Long.rotateLeft(s2, 23);
-		s1 ^= s0;
-		s0 += s2;
-		s1 = Long.rotateLeft(s1, 19);
-		s2 += s0;
-		s1 += s3;
-		return s0;
+		return round();
 	}
 
 	public static class Positional implements PositionalRandomFactory {
