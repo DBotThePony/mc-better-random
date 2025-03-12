@@ -12,6 +12,9 @@ public final class BetterRandom {
 	public static final String SAVEDATA_LOCATION = "better_random_sequences";
 
 	private static RandomSource createWorldRandomC2ME(Supplier<Thread> thread) {
+		// TODO: actually implement proper integration
+		//  also, this shouldn't be synchronized, per say, in this way, but instead throw an exception when
+		//  concurrently accessed (to match C2ME and vanilla behavior)
 		return new SynchronizedGJRAND64RandomSource();
 	}
 
