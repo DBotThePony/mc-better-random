@@ -11,13 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import ru.dbotthepony.mc.prng.BetterRandom;
 
-@Mixin(Level.class)
+@Mixin(value = Level.class, priority = 10000) // ensure this mixin is applied over other "regular" mixins
 public abstract class LevelMixin {
 	@Shadow
 	@Final
 	private Thread thread;
 
-	@Final // ensure it is on top-level
 	@Redirect(
 		method = "<init>",
 		at = @At(

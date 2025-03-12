@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import ru.dbotthepony.mc.prng.GJRAND64RandomSource;
 
-@Mixin(WorldgenRandom.class)
+@Mixin(value = WorldgenRandom.class, priority = 10000) // ensure this mixin is applied over other "regular" mixins
 public abstract class WorldgenRandomMixin {
 	@Shadow
 	private RandomSource randomSource;
