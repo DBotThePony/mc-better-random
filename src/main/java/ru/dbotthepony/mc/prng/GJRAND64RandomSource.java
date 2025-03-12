@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.random.RandomGenerator;
 
-public final class GJRAND64RandomSource implements RandomGenerator, RandomSource {
+public class GJRAND64RandomSource implements RandomGenerator, RandomSource {
 	public static final Codec<GJRAND64RandomSource> CODEC = RecordCodecBuilder.create(it -> {
 		return it.group(
 			Codec.LONG.fieldOf("s0").forGetter(o -> o.s0),
