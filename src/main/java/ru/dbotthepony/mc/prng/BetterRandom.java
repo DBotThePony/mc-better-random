@@ -19,8 +19,8 @@ public final class BetterRandom {
 	}
 
 	public static RandomSource createWorldRandom(Supplier<Thread> thread) {
-		if (ModList.get().isLoaded("c2me"))
-			return createWorldRandomC2ME(thread);
+		//if (ModList.get().isLoaded("c2me"))
+		//	return createWorldRandomC2ME(thread);
 
 		return new GJRAND64RandomSource();
 	}
