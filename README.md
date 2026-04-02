@@ -10,11 +10,10 @@ You were warned.
 
 ### About the mod
 
-Better Random, or Better PRNG if you prefer, is a mod which replace Minecraft's default
-[Linear congruential generator](https://en.wikipedia.org/wiki/Linear_congruential_generator)
-(LCG for short, used for generating most of random game events, as well as generator used when generating some world features)
-and Xoroshiro128PlusPlus (used to generate "sequences" aka random generator used for `LootPool`s, as well as generator used when generating most of world features)
-with a random number generator which have better statistical properties, [gjrand](https://gjrand.sourceforge.net).
+Better Random, or Better PRNG if you prefer, is a mod which replace PRNGs used by Minecraft with something faster and better.
+
+More specifically, RPNG for in-world events is replaced with [SFC64](https://pracrand.sourceforge.net/RNG_engines.txt),
+and loot table sequences PRNG (which should be considered statistically critical events) is replaced with [HC-256](https://eprint.iacr.org/2004/092.pdf).
 
 This mod is virtually incompatible with other mods which mess with vanilla codebase random,
 such as Faster Random. If you have such mod installed already, decide which mod you will use.
@@ -22,8 +21,9 @@ such as Faster Random. If you have such mod installed already, decide which mod 
 ### Features:
  * Replaces `RandomSupport#create`, and subsequently, `Entity#random`, `Level#random`, worldgen (but not noise map, which means world will have same elevation, but different feature placement), countless other places including mods;
  * Patches `WorldgenRandom` to convert `LegacyRandomSource` and `XoroshiroRandomSource` to random provided by Better Random, albeit it may interfere with other mods which *deliberately* want these random generators to be underlying generators;
- * Replaces `RandomSequence` and `RandomSequences` with versions which use gjrand;
- * Replaces `Level#getBlockRandomPos` to use `Level#random`. Previously, `getBlockRandomPos` utilized LCG with even worse properties than one of `Level#random`.
+ * Replaces `RandomSequence` and `RandomSequences`;
+ * Replaces `RandomSupport#generateUniqueSeed`, which now generate seeds with securely seeded HC-256;
+ * Replaces `Level#getBlockRandomPos` to use `Level#random`. Previously, `getBlockRandomPos` utilized LCG with even worse properties than one of `Level#random` had.
 
 ### Caveats:
  * Slime chunk function was patched to be hardwired to LegacyRandomSource so they don't change with this mod installed;
