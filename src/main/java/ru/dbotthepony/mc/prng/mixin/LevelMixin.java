@@ -15,10 +15,9 @@ import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.dbotthepony.mc.prng.BetterRandom;
-import ru.dbotthepony.mc.prng.GJRAND64RandomSource;
+import ru.dbotthepony.mc.prng.SFC64RandomSource;
 
 import java.util.function.Supplier;
 
@@ -61,14 +60,14 @@ public abstract class LevelMixin {
 		int maxChainedNeighborUpdates,
 		CallbackInfo info
 	) {
-		if (!(this.random instanceof GJRAND64RandomSource))
+		if (!(this.random instanceof SFC64RandomSource))
 			this.random = BetterRandom.createWorldRandom(() -> thread);
 	}
 
 
 	@Overwrite
 	public BlockPos getBlockRandomPos(int x, int y, int z, int yMask) {
-		long value = ((Level) (Object) this).random.nextLong();
+		long value = random.nextLong();
 		int selectX = (int) (value & 15);
 		int selectZ = (int) ((value >>> 8) & 15);
 		int selectY = (int) ((value >>> 16) & yMask);

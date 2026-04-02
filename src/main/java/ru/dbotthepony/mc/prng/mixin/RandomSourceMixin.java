@@ -4,19 +4,19 @@ import net.minecraft.util.RandomSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import ru.dbotthepony.mc.prng.GJRAND64RandomSource;
+import ru.dbotthepony.mc.prng.SFC64RandomSource;
 
 @Mixin(RandomSource.class)
 public interface RandomSourceMixin {
 	@Overwrite
 	@Final
 	static RandomSource create() {
-		return new GJRAND64RandomSource();
+		return new SFC64RandomSource();
 	}
 
 	@Overwrite
 	@Final
 	static RandomSource create(long seed) {
-		return new GJRAND64RandomSource(seed);
+		return new SFC64RandomSource(seed);
 	}
 }

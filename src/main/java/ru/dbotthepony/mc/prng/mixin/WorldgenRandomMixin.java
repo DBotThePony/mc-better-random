@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import ru.dbotthepony.mc.prng.GJRAND64RandomSource;
+import ru.dbotthepony.mc.prng.SFC64RandomSource;
 
 @Mixin(value = WorldgenRandom.class, priority = 10000) // ensure this mixin is applied over other "regular" mixins
 public abstract class WorldgenRandomMixin {
 	@Shadow
 	private RandomSource randomSource;
 
-	// This is a mixed bag os a solution.
+	// This is a mixed bag of a solution.
 	// On one hand, we cover all cases where WorldgenRandom getting called within vanilla code,
 	// on other hand it also detours and redirects calls done by mods, which *may* delibarately use LCG or Xoroshiro128++
 	// But we also need to consider that mods will likely just copy/do what vanilla code does, and hence
@@ -32,9 +32,9 @@ public abstract class WorldgenRandomMixin {
 	)
 	public void constructorMix(WorldgenRandom self, RandomSource randomSource) {
 		if (randomSource instanceof LegacyRandomSource rng) {
-			this.randomSource = new GJRAND64RandomSource(rng.seed.get());
+			this.randomSource = new SFC64RandomSource(rng.seed.get());
 		} else if (randomSource instanceof XoroshiroRandomSource rng) {
-			this.randomSource = new GJRAND64RandomSource(rng.randomNumberGenerator.seedHi, rng.randomNumberGenerator.seedLo);
+			this.randomSource = new SFC64RandomSource(rng.randomNumberGenerator.seedHi, rng.randomNumberGenerator.seedLo);
 		} else {
 			this.randomSource = randomSource;
 		}
@@ -44,10 +44,10 @@ public abstract class WorldgenRandomMixin {
 	public static RandomSource seedSlimeChunk(int chunkX, int chunkZ, long levelSeed, long salt) {
 		return new LegacyRandomSource(
 			levelSeed
-				+ (long)(chunkX * chunkX * 4987142)
-				+ (long)(chunkX * 5947611)
-				+ (long)(chunkZ * chunkZ) * 4392871L
-				+ (long)(chunkZ * 389711)
+				+ (chunkX * chunkX * 4987142L)
+				+ (chunkX * 5947611L)
+				+ ((long) chunkZ) * chunkZ * 4392871L
+				+ (chunkZ * 389711L)
 				^ salt
 		);
 	}

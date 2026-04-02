@@ -36,7 +36,7 @@ public final class BetterRandomSequences extends RandomSequences {
 		for (var key : compound.getAllKeys()) {
 			try {
 				var location = ResourceLocation.parse(key);
-				var rng = GJRAND64RandomSource.CODEC.decode(NbtOps.INSTANCE, compound.get(key)).map(Pair::getFirst).getOrThrow();
+				var rng = HC256RandomSource.CODEC.decode(NbtOps.INSTANCE, compound.get(key)).map(Pair::getFirst).getOrThrow();
 				betterSequences.put(location, new BetterRandomSequence(rng));
 			} catch (RuntimeException err) {
 				LOGGER.error("Unable to deserialize random sequence at {}", key, err);
@@ -57,7 +57,8 @@ public final class BetterRandomSequences extends RandomSequences {
 		tag.put("sequences", compound);
 
 		for (var entry : betterSequences.entrySet()) {
-			compound.put(entry.getKey().toString(), GJRAND64RandomSource.CODEC.encodeStart(NbtOps.INSTANCE, entry.getValue().actualRandom).getOrThrow());
+			if (entry.getValue().actualRandom.isEverSampled()) // don't inflate sequences file, seeding time is negligible for HC-256 once JIT has done its magic
+				compound.put(entry.getKey().toString(), HC256RandomSource.CODEC.encodeStart(NbtOps.INSTANCE, entry.getValue().actualRandom).getOrThrow());
 		}
 
 		return tag;
@@ -73,8 +74,7 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	private BetterRandomSequence createSequence(ResourceLocation location, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
-		long i = (includeWorldSeed ? this.worldSeed : 0L) ^ (long)salt;
-		return new BetterRandomSequence(i, includeSequenceId ? Optional.of(location) : Optional.empty());
+		return new BetterRandomSequence(location, salt, worldSeed, includeWorldSeed, includeSequenceId);
 	}
 
 	@Override
