@@ -14,7 +14,6 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 
 public final class BetterRandomSequences extends RandomSequences {
@@ -57,7 +56,7 @@ public final class BetterRandomSequences extends RandomSequences {
 		tag.put("sequences", compound);
 
 		for (var entry : betterSequences.entrySet()) {
-			if (entry.getValue().actualRandom.isEverSampled()) // don't inflate sequences file, seeding time is negligible for HC-256 once JIT has done its magic
+			if (entry.getValue().actualRandom.isShouldBePersistent()) // don't inflate sequences file, seeding time is negligible for HC-256 once JIT has done its magic
 				compound.put(entry.getKey().toString(), HC256RandomSource.CODEC.encodeStart(NbtOps.INSTANCE, entry.getValue().actualRandom).getOrThrow());
 		}
 

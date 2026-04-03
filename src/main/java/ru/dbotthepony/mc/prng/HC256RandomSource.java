@@ -26,9 +26,10 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 	private final int @NotNull [] p = new int[1024];
 	private final int @NotNull [] q = new int[1024];
 	private long i = 0L;
+	private boolean shouldBePersistent = false;
 
-	public boolean isEverSampled() {
-		return i > 0L;
+	public boolean isShouldBePersistent() {
+		return shouldBePersistent;
 	}
 
 	public static final Codec<HC256RandomSource> CODEC = RecordCodecBuilder.create((it) -> {
@@ -146,6 +147,7 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 	}
 
 	private int round() {
+		shouldBePersistent = true;
 		int j = (int) (i & 1023L);
 
 		if ((i & 2047) < 1024) {
@@ -163,9 +165,12 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 		System.arraycopy(p.toArray(), 0, this.p, 0, this.p.length);
 		System.arraycopy(q.toArray(), 0, this.q, 0, this.q.length);
 		this.i = i;
+		shouldBePersistent = true;
 	}
 
 	private void initialize(int @NotNull [] key) {
+		boolean remember = shouldBePersistent;
+		i = 0L;
 		int[] w = new int[2560];
 		System.arraycopy(key, 0, w, 0, 16);
 
@@ -180,6 +185,7 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 			round();
 
 		i = 0L;
+		shouldBePersistent = remember;
 	}
 
 	public HC256RandomSource(int @NotNull [] key) {
@@ -201,6 +207,10 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 
 	public HC256RandomSource(MessageDigest key) {
 		this(toKey(new DataInputStream(new FastByteArrayInputStream(key.digest()))));
+	}
+
+	public HC256RandomSource(long seed) {
+		setSeed(seed);
 	}
 
 	@Override
@@ -230,6 +240,7 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 
 	@Override
 	public void setSeed(long l) {
+		shouldBePersistent = true;
 		var rng = new SFC64RandomSource(l);
 		int[] key = new int[16];
 
