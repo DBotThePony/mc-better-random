@@ -109,5 +109,5 @@ public final class BetterRandomSequences extends RandomSequences {
 		return Codec.PASSTHROUGH.xmap(it -> new BetterRandomSequences(context.worldSeed(), (CompoundTag) it.convert(NbtOps.INSTANCE).getValue()), it -> new Dynamic<>(NbtOps.INSTANCE, it.save()));
 	}
 
-	public static final SavedDataType<BetterRandomSequences> TYPE = new SavedDataType<>(BetterRandom.SAVEDATA_LOCATION, BetterRandomSequences::new, BetterRandomSequences::codec, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+	public static final SavedDataType<BetterRandomSequences> TYPE = new SavedDataType<>(BetterRandom.SAVEDATA_LOCATION, BetterRandomSequences::new, BetterRandomSequences::codec, null);
 }
