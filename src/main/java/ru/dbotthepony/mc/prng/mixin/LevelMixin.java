@@ -47,7 +47,7 @@ public abstract class LevelMixin {
 	public RandomSource random;
 
 	@Inject(
-		method = "<init>(Lnet/minecraft/world/level/storage/WritableLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Holder;Ljava/util/function/Supplier;ZZJI)V",
+		method = "<init>(Lnet/minecraft/world/level/storage/WritableLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Holder;ZZJI)V",
 		at = @At("TAIL")
 	)
 	public void constructorMix(
@@ -55,7 +55,6 @@ public abstract class LevelMixin {
 		ResourceKey<Level> dimension,
 		RegistryAccess registryAccess,
 		Holder<DimensionType> dimensionTypeRegistration,
-		Supplier<ProfilerFiller> profiler,
 		boolean isClientSide,
 		boolean isDebug,
 		long biomeZoomSeed,
@@ -65,7 +64,6 @@ public abstract class LevelMixin {
 		if (!(this.random instanceof SFC64RandomSource))
 			this.random = BetterRandom.createWorldRandom(() -> thread);
 	}
-
 
 	@Overwrite
 	public BlockPos getBlockRandomPos(int x, int y, int z, int yMask) {
