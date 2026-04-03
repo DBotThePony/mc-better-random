@@ -12,8 +12,6 @@ public interface RandomSequencesAccessor {
 	boolean better_random$includeSequenceId();
 	@Accessor("salt")
 	int better_random$salt();
-	@Accessor("worldSeed")
-	long better_random$worldSeed();
 
 	@Accessor("includeWorldSeed")
 	void better_random$includeWorldSeed(boolean value);
