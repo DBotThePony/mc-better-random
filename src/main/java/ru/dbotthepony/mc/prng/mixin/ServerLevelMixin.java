@@ -37,7 +37,7 @@ public abstract class ServerLevelMixin {
 
 			this.betterRandomSequences = overworld
 				.getDataStorage()
-				.computeIfAbsent(BetterRandomSequences.betterFactory(overworld.getSeed()), BetterRandom.SAVEDATA_LOCATION);
+				.computeIfAbsent(BetterRandomSequences.TYPE);
 		}
 
 		return this.betterRandomSequences;
