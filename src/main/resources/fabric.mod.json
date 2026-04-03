@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "better_random",
+	"version": "${version}",
+	"name": "Better Random",
+	"description": "Replaces PRNG used by Minecraft with something better.",
+	"authors": [
+		"DBotThePony"
+	],
+	"contact": {
+		"homepage": "https://dbotthepony.ru/",
+		"sources": "https://git.dbotthepony.ru/DBot/better-random"
+	},
+	"license": "BSD-2-Clause",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.example.ExampleMod"
+		]
+	},
+	"mixins": [
+		"better_random.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.2",
+		"minecraft": "~1.21.1",
+		"java": ">=21"
+	}
+}
