@@ -109,6 +109,6 @@ public final class BetterRandomSequences extends RandomSequences {
 		BetterRandom.SAVEDATA_LOCATION,
 		BetterRandomSequences::new,
 		Codec.PASSTHROUGH.xmap(it -> new BetterRandomSequences((CompoundTag) it.convert(NbtOps.INSTANCE).getValue()), it -> new Dynamic<>(NbtOps.INSTANCE, it.save())),
-		DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+		null
 	);
 }
