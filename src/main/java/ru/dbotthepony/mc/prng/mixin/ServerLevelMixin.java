@@ -1,6 +1,6 @@
 package ru.dbotthepony.mc.prng.mixin;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomSequences;
@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import ru.dbotthepony.mc.prng.BetterRandom;
 import ru.dbotthepony.mc.prng.BetterRandomSequences;
 
 import java.util.Objects;
@@ -22,12 +21,12 @@ public abstract class ServerLevelMixin {
 		return (ServerLevel) (Object) this;
 	}
 
-	@Overwrite(remap = false)
-	public RandomSource getRandomSequence(ResourceLocation location) {
-		return getRandomSequences().get(location);
+	@Overwrite
+	public RandomSource getRandomSequence(Identifier location) {
+		return getRandomSequences().get(location, self$brng().getSeed());
 	}
 
-	@Overwrite(remap = false)
+	@Overwrite
 	public RandomSequences getRandomSequences() {
 		if (this.betterRandomSequences == null) {
 			ServerLevel overworld = Objects.requireNonNull(

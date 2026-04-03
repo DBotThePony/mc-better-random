@@ -1,19 +1,16 @@
 package ru.dbotthepony.mc.prng;
 
 import it.unimi.dsi.fastutil.io.FastByteArrayOutputStream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomSequence;
-import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Optional;
 
 public final class BetterRandomSequence extends RandomSequence {
 	private static final XoroshiroRandomSource DUMMY = new XoroshiroRandomSource(0, 0);
@@ -25,7 +22,7 @@ public final class BetterRandomSequence extends RandomSequence {
 		this.actualRandom = random;
 	}
 
-	public BetterRandomSequence(ResourceLocation location, int salt, long worldSeed, boolean includeWorldSeed, boolean includeSequenceId) {
+	public BetterRandomSequence(Identifier location, int salt, long worldSeed, boolean includeWorldSeed, boolean includeSequenceId) {
 		super(DUMMY);
 
 		try {

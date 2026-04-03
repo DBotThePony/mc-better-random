@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.RandomSequence;
@@ -26,12 +26,12 @@ public final class BetterRandomSequences extends RandomSequences {
 		return (RandomSequencesAccessor) (Object) this;
 	}
 
-	public BetterRandomSequences(Context context) {
-		super(context.worldSeed());
+	public BetterRandomSequences() {
+		super();
 	}
 
-	public BetterRandomSequences(long seed, CompoundTag tag) {
-		super(seed);
+	public BetterRandomSequences(CompoundTag tag) {
+		super();
 
 		self().better_random$includeWorldSeed(tag.getBoolean("includeWorldSeed").orElseThrow());
 		self().better_random$includeSequenceId(tag.getBoolean("includeSequenceId").orElseThrow());
@@ -41,7 +41,7 @@ public final class BetterRandomSequences extends RandomSequences {
 
 		for (var key : compound.keySet()) {
 			try {
-				var location = ResourceLocation.parse(key);
+				var location = Identifier.parse(key);
 				var rng = HC256RandomSource.CODEC.decode(NbtOps.INSTANCE, compound.get(key)).map(Pair::getFirst).getOrThrow();
 				betterSequences.put(location, new BetterRandomSequence(rng));
 			} catch (RuntimeException err) {
@@ -50,7 +50,7 @@ public final class BetterRandomSequences extends RandomSequences {
 		}
 	}
 
-	private final HashMap<ResourceLocation, BetterRandomSequence> betterSequences = new HashMap<>();
+	private final HashMap<Identifier, BetterRandomSequence> betterSequences = new HashMap<>();
 
 	public @NotNull CompoundTag save() {
 		var tag = new CompoundTag();
@@ -71,20 +71,20 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	@Override
-	public @NotNull RandomSource get(@NotNull ResourceLocation location) {
-		return new DirtyMarkingRandomSource(betterSequences.computeIfAbsent(location, this::createSequence).actualRandom);
+	public @NotNull RandomSource get(@NotNull Identifier location, long seed) {
+		return new DirtyMarkingRandomSource(betterSequences.computeIfAbsent(location, it -> createSequence(it, seed)).actualRandom);
 	}
 
-	private BetterRandomSequence createSequence(ResourceLocation location) {
-		return this.createSequence(location, self().better_random$salt(), self().better_random$includeWorldSeed(), self().better_random$includeSequenceId());
+	private BetterRandomSequence createSequence(Identifier location, long seed) {
+		return this.createSequence(location, seed, self().better_random$salt(), self().better_random$includeWorldSeed(), self().better_random$includeSequenceId());
 	}
 
-	private BetterRandomSequence createSequence(ResourceLocation location, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
-		return new BetterRandomSequence(location, salt, self().better_random$worldSeed(), includeWorldSeed, includeSequenceId);
+	private BetterRandomSequence createSequence(Identifier location, long seed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+		return new BetterRandomSequence(location, salt, seed, includeWorldSeed, includeSequenceId);
 	}
 
 	@Override
-	public void forAllSequences(@NotNull BiConsumer<ResourceLocation, RandomSequence> action) {
+	public void forAllSequences(@NotNull BiConsumer<Identifier, RandomSequence> action) {
 		betterSequences.forEach(action);
 	}
 
@@ -96,18 +96,19 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	@Override
-	public void reset(@NotNull ResourceLocation sequence) {
-		betterSequences.put(sequence, createSequence(sequence));
+	public void reset(@NotNull Identifier sequence, long seed) {
+		betterSequences.put(sequence, createSequence(sequence, seed));
 	}
 
 	@Override
-	public void reset(@NotNull ResourceLocation sequence, int seed, boolean includeWorldSeed, boolean includeSequenceId) {
-		betterSequences.put(sequence, createSequence(sequence, seed, includeWorldSeed, includeSequenceId));
+	public void reset(@NotNull Identifier sequence, long seed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+		betterSequences.put(sequence, createSequence(sequence, seed, salt, includeWorldSeed, includeSequenceId));
 	}
 
-	private static Codec<BetterRandomSequences> codec(Context context) {
-		return Codec.PASSTHROUGH.xmap(it -> new BetterRandomSequences(context.worldSeed(), (CompoundTag) it.convert(NbtOps.INSTANCE).getValue()), it -> new Dynamic<>(NbtOps.INSTANCE, it.save()));
-	}
-
-	public static final SavedDataType<BetterRandomSequences> TYPE = new SavedDataType<>(BetterRandom.SAVEDATA_LOCATION, BetterRandomSequences::new, BetterRandomSequences::codec, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+	public static final SavedDataType<BetterRandomSequences> TYPE = new SavedDataType<>(
+		BetterRandom.SAVEDATA_LOCATION,
+		BetterRandomSequences::new,
+		Codec.PASSTHROUGH.xmap(it -> new BetterRandomSequences((CompoundTag) it.convert(NbtOps.INSTANCE).getValue()), it -> new Dynamic<>(NbtOps.INSTANCE, it.save())),
+		DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+	);
 }
