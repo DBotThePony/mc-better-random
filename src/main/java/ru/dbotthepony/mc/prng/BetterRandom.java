@@ -1,13 +1,11 @@
 package ru.dbotthepony.mc.prng;
 
+import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.RandomSource;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
 
 import java.util.function.Supplier;
 
-@Mod(BetterRandom.MOD_ID)
-public final class BetterRandom {
+public final class BetterRandom implements ModInitializer {
 	public static final String MOD_ID = "better_random";
 	public static final String SAVEDATA_LOCATION = "better_random_sequences";
 
@@ -23,5 +21,10 @@ public final class BetterRandom {
 		//	return createWorldRandomC2ME(thread);
 
 		return new SFC64RandomSource();
+	}
+
+	@Override
+	public void onInitialize() {
+
 	}
 }

@@ -15,7 +15,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"ru.dbotthepony.mc.prng.BetterRandom"
 		]
 	},
 	"mixins": [
