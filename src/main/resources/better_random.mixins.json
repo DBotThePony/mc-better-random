@@ -9,7 +9,7 @@
     "RandomSupportMixin",
     "LootContextBuilderMixin",
     "LevelMixin",
-    "ServerLevelMixin",
+    "MinecraftServerMixin",
     "WorldgenRandomMixin",
     "LCGAccessor",
     "RandomSequencesAccessor",

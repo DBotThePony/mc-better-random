@@ -1,13 +1,14 @@
 package ru.dbotthepony.mc.prng;
 
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 import java.util.function.Supplier;
 
 public final class BetterRandom implements ModInitializer {
 	public static final String MOD_ID = "better_random";
-	public static final String SAVEDATA_LOCATION = "better_random_sequences";
+	public static final Identifier SAVEDATA_LOCATION = Identifier.fromNamespaceAndPath(MOD_ID, "sequences");
 
 	//private static RandomSource createWorldRandomC2ME(Supplier<Thread> thread) {
 		// TODO: actually implement proper integration
