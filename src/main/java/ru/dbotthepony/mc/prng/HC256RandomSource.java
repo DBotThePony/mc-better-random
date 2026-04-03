@@ -217,6 +217,11 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 	}
 
 	@Override
+	public int nextInt() {
+		return round();
+	}
+
+	@Override
 	public RandomSource fork() {
 		int[] data = new int[16];
 
