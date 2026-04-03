@@ -3,9 +3,9 @@ package ru.dbotthepony.mc.prng.mixin;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +15,7 @@ import ru.dbotthepony.mc.prng.SFC64RandomSource;
 @Mixin(value = WorldgenRandom.class, priority = 10000) // ensure this mixin is applied over other "regular" mixins
 public abstract class WorldgenRandomMixin {
 	@Shadow
+	@Mutable
 	private RandomSource randomSource;
 
 	// This is a mixed bag of a solution.
@@ -31,10 +32,11 @@ public abstract class WorldgenRandomMixin {
 		)
 	)
 	public void constructorMix(WorldgenRandom self, RandomSource randomSource) {
-		if (randomSource instanceof LegacyRandomSource rng) {
-			this.randomSource = new SFC64RandomSource(rng.seed.get());
-		} else if (randomSource instanceof XoroshiroRandomSource rng) {
-			this.randomSource = new SFC64RandomSource(rng.randomNumberGenerator.seedHi, rng.randomNumberGenerator.seedLo);
+		if (randomSource instanceof LCGAccessor rng) {
+			this.randomSource = new SFC64RandomSource(rng.better_random$seed().get());
+		} else if (randomSource instanceof XoroshiroRNGAccessor rng) {
+			var underlying = (XoroshiroAccessor) rng.better_random$randomNumberGenerator();
+			this.randomSource = new SFC64RandomSource(underlying.better_random$seedHi(), underlying.better_random$seedLo());
 		} else {
 			this.randomSource = randomSource;
 		}

@@ -12,12 +12,17 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
+import ru.dbotthepony.mc.prng.mixin.RandomSequencesAccessor;
 
 import java.util.HashMap;
 import java.util.function.BiConsumer;
 
 public final class BetterRandomSequences extends RandomSequences {
 	private static final Logger LOGGER = LogManager.getLogger();
+
+	private RandomSequencesAccessor self() {
+		return (RandomSequencesAccessor) (Object) this;
+	}
 
 	public BetterRandomSequences(long seed) {
 		super(seed);
@@ -26,9 +31,9 @@ public final class BetterRandomSequences extends RandomSequences {
 	public BetterRandomSequences(long seed, CompoundTag tag, HolderLookup.Provider provider) {
 		super(seed);
 
-		includeWorldSeed = tag.getBoolean("includeWorldSeed");
-		includeSequenceId = tag.getBoolean("includeSequenceId");
-		salt = tag.getInt("salt");
+		self().better_random$includeWorldSeed(tag.getBoolean("includeWorldSeed"));
+		self().better_random$includeSequenceId(tag.getBoolean("includeSequenceId"));
+		self().better_random$salt(tag.getInt("salt"));
 
 		var compound = tag.getCompound("sequences");
 
@@ -48,9 +53,9 @@ public final class BetterRandomSequences extends RandomSequences {
 	@Override
 	public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
 		// super.save(tag, registries);
-		tag.putBoolean("includeWorldSeed", includeWorldSeed);
-		tag.putBoolean("includeSequenceId", includeSequenceId);
-		tag.putInt("salt", salt);
+		tag.putBoolean("includeWorldSeed", self().better_random$includeWorldSeed());
+		tag.putBoolean("includeSequenceId", self().better_random$includeSequenceId());
+		tag.putInt("salt", self().better_random$salt());
 
 		var compound = new CompoundTag();
 		tag.put("sequences", compound);
@@ -69,11 +74,11 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	private BetterRandomSequence createSequence(ResourceLocation location) {
-		return this.createSequence(location, this.salt, this.includeWorldSeed, this.includeSequenceId);
+		return this.createSequence(location, self().better_random$salt(), self().better_random$includeWorldSeed(), self().better_random$includeSequenceId());
 	}
 
 	private BetterRandomSequence createSequence(ResourceLocation location, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
-		return new BetterRandomSequence(location, salt, worldSeed, includeWorldSeed, includeSequenceId);
+		return new BetterRandomSequence(location, salt, self().better_random$worldSeed(), includeWorldSeed, includeSequenceId);
 	}
 
 	@Override
