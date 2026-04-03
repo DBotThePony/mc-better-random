@@ -22,12 +22,13 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"modid" {
+		"better_random" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
 	}
 
+	accessWidenerPath = file("src/main/resources/better_random.classtweaker")
 }
 
 dependencies {

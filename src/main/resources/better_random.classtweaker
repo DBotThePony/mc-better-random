@@ -1,0 +1,3 @@
+classTweaker v1 official
+accessible class net/minecraft/world/RandomSequences$DirtyMarkingRandomSource
+accessible method net/minecraft/world/RandomSequences$DirtyMarkingRandomSource <init> (Lnet/minecraft/world/RandomSequences;Lnet/minecraft/util/RandomSource;)V
