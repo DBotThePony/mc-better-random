@@ -5,7 +5,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -13,7 +12,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 @MethodsReturnNonnullByDefault
-@ParametersAreNonnullByDefault
 public class SFC64RandomSource implements RandomSourceGenerator {
 	private long a, b, c, counter = 0L;
 

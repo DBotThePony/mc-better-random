@@ -9,7 +9,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -21,7 +20,6 @@ import java.util.Arrays;
 import java.util.stream.IntStream;
 
 @MethodsReturnNonnullByDefault
-@ParametersAreNonnullByDefault
 public final class HC256RandomSource implements RandomSourceGenerator {
 	private final int @NotNull [] p = new int[1024];
 	private final int @NotNull [] q = new int[1024];

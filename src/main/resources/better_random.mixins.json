@@ -10,7 +10,11 @@
     "LootContextBuilderMixin",
     "LevelMixin",
     "ServerLevelMixin",
-    "WorldgenRandomMixin"
+    "WorldgenRandomMixin",
+    "LCGAccessor",
+    "RandomSequencesAccessor",
+    "XoroshiroAccessor",
+    "XoroshiroRNGAccessor"
   ],
   "client": []
 }
