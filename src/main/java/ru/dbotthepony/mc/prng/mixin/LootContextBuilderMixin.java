@@ -22,7 +22,7 @@ public abstract class LootContextBuilderMixin {
 	@Overwrite
 	public LootContext.Builder withOptionalRandomSeed(long seed) {
 		if (seed != 0L)
-			this.random = new HC256RandomSource(seed);
+			this.random = new HC256RandomSource(seed).source();
 
 		return self();
 	}
