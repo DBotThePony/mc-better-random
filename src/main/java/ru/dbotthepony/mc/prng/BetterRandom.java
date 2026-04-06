@@ -21,7 +21,7 @@ public final class BetterRandom implements ModInitializer {
 		//if (ModList.get().isLoaded("c2me"))
 		//	return createWorldRandomC2ME(thread);
 
-		return new SFC64RandomSource();
+		return new SFC64RandomSource().source();
 	}
 
 	@Override
