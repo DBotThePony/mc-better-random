@@ -22,6 +22,6 @@ public final class BetterRandom {
 		//if (ModList.get().isLoaded("c2me"))
 		//	return createWorldRandomC2ME(thread);
 
-		return new SFC64RandomSource();
+		return new SFC64RandomSource().source();
 	}
 }
