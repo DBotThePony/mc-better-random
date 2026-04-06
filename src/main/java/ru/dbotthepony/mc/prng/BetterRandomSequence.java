@@ -15,9 +15,9 @@ import java.security.NoSuchAlgorithmException;
 public final class BetterRandomSequence extends RandomSequence {
 	private static final XoroshiroRandomSource DUMMY = new XoroshiroRandomSource(0, 0);
 
-	public final HC256RandomSource actualRandom;
+	public final HC256RandomSource.Source actualRandom;
 
-	public BetterRandomSequence(HC256RandomSource random) {
+	public BetterRandomSequence(HC256RandomSource.Source random) {
 		super(DUMMY);
 		this.actualRandom = random;
 	}
@@ -42,7 +42,7 @@ public final class BetterRandomSequence extends RandomSequence {
 
 			var digest = MessageDigest.getInstance("SHA3-512");
 			digest.update(stream.array, 0, stream.length);
-			actualRandom = new HC256RandomSource(digest);
+			actualRandom = new HC256RandomSource(digest).source();
 		} catch (NoSuchAlgorithmException | IOException e) {
 			throw new RuntimeException(e);
 		}

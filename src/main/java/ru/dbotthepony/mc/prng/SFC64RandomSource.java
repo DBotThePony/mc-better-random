@@ -1,18 +1,21 @@
 package ru.dbotthepony.mc.prng;
 
 import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+import it.unimi.dsi.fastutil.io.FastByteArrayInputStream;
 import it.unimi.dsi.fastutil.io.FastByteArrayOutputStream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
+import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.random.RandomGenerator;
 
 @MethodsReturnNonnullByDefault
-public class SFC64RandomSource implements RandomSourceGenerator {
+public class SFC64RandomSource implements RandomGenerator {
 	private long a, b, c, counter = 0L;
 
 	// From PractRand docs:
@@ -68,25 +71,36 @@ public class SFC64RandomSource implements RandomSourceGenerator {
 		return round();
 	}
 
-	@Override
-	public SFC64RandomSource fork() {
-		return new SFC64RandomSource(nextLong(), nextLong(), nextLong());
+	public Source source() {
+		return new Source();
 	}
 
-	@Override
-	public PositionalRandomFactory forkPositional() {
-		return new Positional(new long[] { nextLong(), nextLong(), nextLong(), nextLong() });
-	}
+	public final class Source extends RandomGenerator2Source {
+		@Override
+		public RandomGenerator generator() {
+			return SFC64RandomSource.this;
+		}
 
-	@Override
-	public void setSeed(long l) {
-		a = l;
-		b = 0L;
-		c = 0L;
-		counter = 0L;
+		@Override
+		public Source fork() {
+			return new SFC64RandomSource(nextLong(), nextLong(), nextLong()).source();
+		}
 
-		for (int i = 0; i < 12; i++)
-			round();
+		@Override
+		public PositionalRandomFactory forkPositional() {
+			return new Positional(new long[] { nextLong(), nextLong(), nextLong(), nextLong() });
+		}
+
+		@Override
+		public void setSeed(long l) {
+			a = l;
+			b = 0L;
+			c = 0L;
+			counter = 0L;
+
+			for (int i = 0; i < 12; i++)
+				round();
+		}
 	}
 
 	public static final class Positional implements PositionalRandomFactory {
@@ -101,7 +115,7 @@ public class SFC64RandomSource implements RandomSourceGenerator {
 			void invoke(DataOutput stream) throws IOException;
 		}
 
-		private HC256RandomSource increaseEntropy(EntropyFn block) {
+		private SFC64RandomSource.Source increaseEntropy(EntropyFn block) {
 			var stream = new FastByteArrayOutputStream();
 			var data = new DataOutputStream(stream);
 
@@ -113,10 +127,11 @@ public class SFC64RandomSource implements RandomSourceGenerator {
 			}
 
 			try {
-				var digest = MessageDigest.getInstance("SHA3-512");
+				var digest = MessageDigest.getInstance("SHA-256");
 				digest.update(stream.array, 0, stream.length);
-				return new HC256RandomSource(digest);
-			} catch (NoSuchAlgorithmException e) {
+				var source = new DataInputStream(new FastByteArrayInputStream(digest.digest()));
+				return new SFC64RandomSource(source.readLong(), source.readLong(), source.readLong()).source();
+			} catch (NoSuchAlgorithmException | IOException e) {
 				throw new RuntimeException(e);
 			}
 		}
