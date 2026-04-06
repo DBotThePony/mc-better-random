@@ -27,7 +27,6 @@ such as Faster Random. If you have such mod installed already, decide which mod 
 
 ### Caveats:
  * Slime chunk function was patched to be hardwired to LegacyRandomSource so they don't change with this mod installed;
- * This mod DOES NOT improve performance, and depending on CPU server is running on, it *may* actually reduce performance (if JIT compiler can't figure out how to vectorize used PRNG on current processor).
 
 ### Compatibility:
 
