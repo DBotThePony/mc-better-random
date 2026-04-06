@@ -17,10 +17,11 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
 @MethodsReturnNonnullByDefault
-public final class HC256RandomSource implements RandomSourceGenerator {
+public final class HC256RandomSource implements RandomGenerator {
 	private final int @NotNull [] p = new int[1024];
 	private final int @NotNull [] q = new int[1024];
 	private long i = 0L;
@@ -221,27 +222,10 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 		return round();
 	}
 
-	@Override
-	public RandomSource fork() {
-		int[] data = new int[16];
-
-		for (int i = 0; i < 16; i++)
-			data[i] = round();
-
-		return new HC256RandomSource(data);
+	public Source source() {
+		return new Source();
 	}
 
-	@Override
-	public PositionalRandomFactory forkPositional() {
-		int[] entropy = new int[16];
-
-		for (int i = 0; i < 16; i++)
-			entropy[i] = round();
-
-		return new Positional(entropy);
-	}
-
-	@Override
 	public void setSeed(long l) {
 		shouldBePersistent = true;
 		var rng = new SFC64RandomSource(l);
@@ -251,6 +235,38 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 			key[i] = rng.nextInt();
 
 		initialize(key);
+	}
+
+	public final class Source extends RandomGenerator2Source {
+		@Override
+		public HC256RandomSource generator() {
+			return HC256RandomSource.this;
+		}
+
+		@Override
+		public Source fork() {
+			int[] data = new int[16];
+
+			for (int i = 0; i < 16; i++)
+				data[i] = round();
+
+			return new HC256RandomSource(data).source();
+		}
+
+		@Override
+		public PositionalRandomFactory forkPositional() {
+			int[] entropy = new int[16];
+
+			for (int i = 0; i < 16; i++)
+				entropy[i] = round();
+
+			return new Positional(entropy);
+		}
+
+		@Override
+		public void setSeed(long l) {
+			HC256RandomSource.this.setSeed(l);
+		}
 	}
 
 	public static final class Positional implements PositionalRandomFactory {
@@ -265,7 +281,7 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 			void invoke(DataOutput stream) throws IOException;
 		}
 
-		private HC256RandomSource increaseEntropy(EntropyFn block) {
+		private HC256RandomSource.Source increaseEntropy(EntropyFn block) {
 			var stream = new FastByteArrayOutputStream();
 			var data = new DataOutputStream(stream);
 
@@ -279,7 +295,7 @@ public final class HC256RandomSource implements RandomSourceGenerator {
 			try {
 				var digest = MessageDigest.getInstance("SHA3-512");
 				digest.update(stream.array, 0, stream.length);
-				return new HC256RandomSource(digest);
+				return new HC256RandomSource(digest).source();
 			} catch (NoSuchAlgorithmException e) {
 				throw new RuntimeException(e);
 			}
