@@ -11,12 +11,12 @@ public interface RandomSourceMixin {
 	@Overwrite
 	@Final
 	static RandomSource create() {
-		return new SFC64RandomSource();
+		return new SFC64RandomSource().source();
 	}
 
 	@Overwrite
 	@Final
 	static RandomSource create(long seed) {
-		return new SFC64RandomSource(seed);
+		return new SFC64RandomSource(seed).source();
 	}
 }
