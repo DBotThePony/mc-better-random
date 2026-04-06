@@ -33,10 +33,10 @@ public abstract class WorldgenRandomMixin {
 	)
 	public void constructorMix(WorldgenRandom self, RandomSource randomSource) {
 		if (randomSource instanceof LCGAccessor rng) {
-			this.randomSource = new SFC64RandomSource(rng.better_random$seed().get());
+			this.randomSource = new SFC64RandomSource(rng.better_random$seed().get()).source();
 		} else if (randomSource instanceof XoroshiroRNGAccessor rng) {
 			var underlying = (XoroshiroAccessor) rng.better_random$randomNumberGenerator();
-			this.randomSource = new SFC64RandomSource(underlying.better_random$seedHi(), underlying.better_random$seedLo());
+			this.randomSource = new SFC64RandomSource(underlying.better_random$seedHi(), underlying.better_random$seedLo()).source();
 		} else {
 			this.randomSource = randomSource;
 		}
