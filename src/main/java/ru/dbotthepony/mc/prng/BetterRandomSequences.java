@@ -42,7 +42,7 @@ public final class BetterRandomSequences extends RandomSequences {
 		for (var key : compound.keySet()) {
 			try {
 				var location = Identifier.parse(key);
-				var rng = HC256RandomSource.CODEC.decode(NbtOps.INSTANCE, compound.get(key)).map(Pair::getFirst).getOrThrow();
+				var rng = ChaChaRandomSource.CODEC.decode(NbtOps.INSTANCE, compound.get(key)).map(Pair::getFirst).getOrThrow();
 				betterSequences.put(location, new BetterRandomSequence(rng.source()));
 			} catch (RuntimeException err) {
 				LOGGER.error("Unable to deserialize random sequence at {}", key, err);
@@ -64,7 +64,7 @@ public final class BetterRandomSequences extends RandomSequences {
 
 		for (var entry : betterSequences.entrySet()) {
 			if (entry.getValue().actualRandom.generator().isShouldBePersistent()) // don't inflate sequences file, seeding time is negligible for HC-256 once JIT has done its magic
-				compound.put(entry.getKey().toString(), HC256RandomSource.CODEC.encodeStart(NbtOps.INSTANCE, entry.getValue().actualRandom.generator()).getOrThrow());
+				compound.put(entry.getKey().toString(), ChaChaRandomSource.CODEC.encodeStart(NbtOps.INSTANCE, entry.getValue().actualRandom.generator()).getOrThrow());
 		}
 
 		return tag;
