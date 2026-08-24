@@ -6,8 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import ru.dbotthepony.mc.prng.HC256RandomSource;
-
+import ru.dbotthepony.mc.prng.ChaChaRandomSource;
 
 @Mixin(LootContext.Builder.class)
 public abstract class LootContextBuilderMixin {
@@ -22,7 +21,7 @@ public abstract class LootContextBuilderMixin {
 	@Overwrite
 	public LootContext.Builder withOptionalRandomSeed(long seed) {
 		if (seed != 0L)
-			this.random = new HC256RandomSource(seed).source();
+			this.random = ChaChaRandomSource.fromSeed(seed).source();
 
 		return self();
 	}
