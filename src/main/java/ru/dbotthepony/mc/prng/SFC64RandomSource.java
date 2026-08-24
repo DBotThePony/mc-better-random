@@ -25,7 +25,7 @@ public class SFC64RandomSource implements RandomGenerator {
 	private static final int LSHIFT = 3;
 
 	public SFC64RandomSource() {
-		var seed = HC256RandomSource.generateSFC64Seed();
+		var seed = ChaChaRandomSource.generateSFC64Seed();
 		a = seed.a();
 		b = seed.b();
 		c = seed.c();
