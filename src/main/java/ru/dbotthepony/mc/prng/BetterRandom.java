@@ -2,12 +2,13 @@ package ru.dbotthepony.mc.prng;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.function.Supplier;
 
 @Mod(BetterRandom.MOD_ID)
+@NullMarked
 public final class BetterRandom {
 	public static final String MOD_ID = "better_random";
 	public static final Identifier SAVEDATA_LOCATION = Identifier.fromNamespaceAndPath(MOD_ID, "sequences");

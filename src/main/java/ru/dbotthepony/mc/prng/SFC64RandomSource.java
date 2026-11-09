@@ -1,10 +1,10 @@
 package ru.dbotthepony.mc.prng;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import it.unimi.dsi.fastutil.io.FastByteArrayInputStream;
 import it.unimi.dsi.fastutil.io.FastByteArrayOutputStream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
+import org.jspecify.annotations.NullMarked;
 
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -14,7 +14,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.random.RandomGenerator;
 
-@MethodsReturnNonnullByDefault
+@NullMarked
 public class SFC64RandomSource implements RandomGenerator {
 	private long a, b, c, counter = 0L;
 

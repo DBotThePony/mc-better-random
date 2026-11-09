@@ -6,12 +6,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomSequence;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+@NullMarked
 public final class BetterRandomSequence extends RandomSequence {
 	private static final XoroshiroRandomSource DUMMY = new XoroshiroRandomSource(0, 0);
 
@@ -49,7 +51,7 @@ public final class BetterRandomSequence extends RandomSequence {
 	}
 
 	@Override
-	public @NotNull RandomSource random() {
+	public RandomSource random() {
 		return actualRandom;
 	}
 }
