@@ -13,7 +13,7 @@ You were warned.
 Better Random, or Better PRNG if you prefer, is a mod which replace PRNGs used by Minecraft with something faster and better.
 
 More specifically, RPNG for in-world events is replaced with [SFC64](https://pracrand.sourceforge.net/RNG_engines.txt),
-and loot table sequences PRNG (which should be considered statistically critical events) is replaced with [HC-256](https://eprint.iacr.org/2004/092.pdf).
+and loot table sequences PRNG (which should be considered statistically critical events) is replaced with [ChaCha20](https://cr.yp.to/chacha.html).
 
 This mod is virtually incompatible with other mods which mess with vanilla codebase random,
 such as Faster Random. If you have such mod installed already, decide which mod you will use.
