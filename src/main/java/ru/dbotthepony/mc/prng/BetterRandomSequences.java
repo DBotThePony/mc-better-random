@@ -13,12 +13,13 @@ import net.minecraft.world.RandomSequences;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
 import ru.dbotthepony.mc.prng.mixin.RandomSequencesAccessor;
 
 import java.util.HashMap;
 import java.util.function.BiConsumer;
 
+@NullMarked
 public final class BetterRandomSequences extends RandomSequences {
 	private static final Logger LOGGER = LogManager.getLogger();
 
@@ -52,7 +53,7 @@ public final class BetterRandomSequences extends RandomSequences {
 
 	private final HashMap<Identifier, BetterRandomSequence> betterSequences = new HashMap<>();
 
-	public @NotNull CompoundTag save() {
+	public CompoundTag save() {
 		var tag = new CompoundTag();
 		// super.save(tag, registries);
 		tag.putBoolean("includeWorldSeed", self().better_random$includeWorldSeed());
@@ -71,7 +72,7 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	@Override
-	public @NotNull RandomSource get(@NotNull Identifier location, long seed) {
+	public RandomSource get(Identifier location, long seed) {
 		return new DirtyMarkingRandomSource(betterSequences.computeIfAbsent(location, it -> createSequence(it, seed)).actualRandom);
 	}
 
@@ -84,7 +85,7 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	@Override
-	public void forAllSequences(@NotNull BiConsumer<Identifier, RandomSequence> action) {
+	public void forAllSequences(BiConsumer<Identifier, RandomSequence> action) {
 		betterSequences.forEach(action);
 	}
 
@@ -96,12 +97,12 @@ public final class BetterRandomSequences extends RandomSequences {
 	}
 
 	@Override
-	public void reset(@NotNull Identifier sequence, long seed) {
+	public void reset(Identifier sequence, long seed) {
 		betterSequences.put(sequence, createSequence(sequence, seed));
 	}
 
 	@Override
-	public void reset(@NotNull Identifier sequence, long seed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+	public void reset(Identifier sequence, long seed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
 		betterSequences.put(sequence, createSequence(sequence, seed, salt, includeWorldSeed, includeSequenceId));
 	}
 

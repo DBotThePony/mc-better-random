@@ -1,6 +1,5 @@
 package ru.dbotthepony.mc.prng;
 
-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -8,7 +7,7 @@ import it.unimi.dsi.fastutil.io.FastByteArrayInputStream;
 import it.unimi.dsi.fastutil.io.FastByteArrayOutputStream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
 
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -21,7 +20,7 @@ import java.util.Arrays;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
-@MethodsReturnNonnullByDefault
+@NullMarked
 public final class ChaChaRandomSource implements RandomGenerator {
 	private static final int CONST0 = 0x65787061; // expa
 	private static final int CONST1 = 0x6e642033; // nd 3
@@ -322,9 +321,9 @@ public final class ChaChaRandomSource implements RandomGenerator {
 	}
 
 	public static final class Positional implements PositionalRandomFactory {
-		private final int @NotNull [] entropy;
+		private final int[] entropy;
 
-		public Positional(int @NotNull [] entropy) {
+		public Positional(int[] entropy) {
 			this.entropy = entropy;
 		}
 
