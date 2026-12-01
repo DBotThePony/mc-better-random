@@ -4,13 +4,23 @@ pipeline {
     }
 
     stages {
+    	stage('Prepare') {
+    		steps {
+				sh 'rm -rf build/libs/*'
+				sh 'chmod +x gradlew'
+			}
+    	}
+
         stage('Build') {
             steps {
-                sh 'rm -rf build/libs/*'
-                sh 'chmod +x gradlew'
                 sh 'sh gradlew build'
-                archiveArtifacts artifacts: '**/target/*.jar', fingerprint: true
             }
+        }
+
+        stage('Archive') {
+        	steps {
+        		archiveArtifacts artifacts: 'build/libs/*', fingerprint: true
+        	}
         }
     }
 }
