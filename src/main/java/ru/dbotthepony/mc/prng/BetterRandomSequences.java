@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.RandomSequence;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -107,7 +108,7 @@ public final class BetterRandomSequences extends RandomSequences {
 		return new SavedData.Factory<>(
 			() -> new BetterRandomSequences(seed),
 			(tag, provider) -> new BetterRandomSequences(seed, tag, provider),
-			null
+			DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
 		);
 	}
 }
