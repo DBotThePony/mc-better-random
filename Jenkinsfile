@@ -1,6 +1,6 @@
 pipeline {
     agent {
-    	label 'master-jdk25'
+    	label 'master-jdk21'
     }
 
     stages {
